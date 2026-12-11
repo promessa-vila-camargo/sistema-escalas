@@ -177,3 +177,43 @@ model AtividadeDia {
 
   @@index([data])
 }
+
+enum StatusOrdemLiturgica {
+  RASCUNHO
+  FINALIZADA
+}
+
+/**
+ * Ordem litúrgica de um culto — uma por data (mesma chave do culto na
+ * escala). Os NOMES (diretor, palavra pastoral, pregador) nunca são gravados
+ * aqui: são sempre lidos da escala (Atribuicao), pra não duplicar dado nem
+ * ficar desatualizado. A única cópia é `nomesFinalizados`, uma foto dos nomes
+ * no momento em que a ordem foi finalizada — comparada com a escala atual pra
+ * avisar que a imagem/texto já compartilhados ficaram desatualizados.
+ *
+ * diretorNome/palavraPastoralNome/pregadorNome: só quando a pessoa troca o
+ * nome à mão na ordem litúrgica (null = usar o da escala).
+ *
+ * aberturaTipo: "LOUVOR" | "HINO_BRADO" | "AMBOS".
+ * temApresentacoes: null = ainda não respondido.
+ */
+model OrdemLiturgica {
+  id               String               @id @default(cuid())
+  data             DateTime             @unique @db.Date
+  status           StatusOrdemLiturgica @default(RASCUNHO)
+  diretorNome         String?
+  palavraPastoralNome String?
+  pregadorNome        String?
+  aberturaTipo     String?
+  aberturaObs      String?
+  temApresentacoes Boolean?
+  apresentacoes    String[]             @default([])
+  louvores         String[]             @default([])
+  tema             String?
+  citacao          String?
+  oracoesObs       String?
+  nomesFinalizados Json?
+  finalizadaEm     DateTime?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+}

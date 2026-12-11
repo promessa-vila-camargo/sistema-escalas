@@ -8,6 +8,7 @@ import {
 } from "@/lib/actions/escala";
 import { buscarEventosExtra } from "@/lib/actions/eventoExtra";
 import { buscarAtividades } from "@/lib/actions/atividade";
+import { buscarOrdensDoPeriodo } from "@/lib/actions/liturgia";
 import { isoDate, addDays, CATEGORIAS_ESCALA_EXTRAORDINARIA } from "@/lib/datas";
 import TopNav from "@/components/TopNav";
 import EscalaBoard from "@/components/EscalaBoard";
@@ -50,6 +51,7 @@ export default async function EscalaVoluntarioPage({
   const eventosExtra = await buscarEventosExtra();
   const atividades = await buscarAtividades(buscaDe, buscaAte);
   const confirmacoes = await buscarConfirmacoes(buscaDe, buscaAte);
+  const ordensLiturgicas = await buscarOrdensDoPeriodo(buscaDe, buscaAte);
 
   const categorias = categoriasRaw.map((c) => ({ id: c.id, nome: c.nome, ordem: c.ordem, funcoes: c.funcoes }));
   const categoriasExtraordinaria = categorias.filter((c) => CATEGORIAS_ESCALA_EXTRAORDINARIA.includes(c.nome));
@@ -64,6 +66,7 @@ export default async function EscalaVoluntarioPage({
         tabs={[
           { href: "/inicio", label: "Início" },
           { href: "/escala", label: "Escala" },
+          ...(user.podeOrdemLiturgica ? [{ href: "/ordem-liturgica", label: "Ordem litúrgica" }] : []),
           ...(user.areasConfirmacao.length > 0 ? [{ href: "/confirmacoes", label: "Confirmações" }] : []),
           { href: "/minhas-escalas", label: "Confirmar escala" },
         ]}
@@ -86,6 +89,7 @@ export default async function EscalaVoluntarioPage({
           currentUser={user}
           showExport
           pessoasCadastradas={pessoasCadastradas}
+          ordensLiturgicas={ordensLiturgicas}
         />
         <EventosExtra categorias={categoriasExtraordinaria} eventosIniciais={eventosExtra} currentUser={user} />
       </main>

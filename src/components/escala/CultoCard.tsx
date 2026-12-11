@@ -55,6 +55,7 @@ export default function CultoCard({
   acoes,
   responsavel,
   children,
+  liturgia,
   rodape,
 }: {
   data: string;
@@ -64,6 +65,8 @@ export default function CultoCard({
   acoes: ItemMenu[];
   responsavel?: React.ReactNode;
   children: React.ReactNode;
+  /** Faixa da ordem litúrgica (só pra quem tem permissão). */
+  liturgia?: React.ReactNode;
   rodape?: React.ReactNode;
 }) {
   const { y, m, d } = parseIsoDate(data);
@@ -97,6 +100,8 @@ export default function CultoCard({
       {responsavel && <div className="px-4 pb-3 sm:px-5">{responsavel}</div>}
 
       <div className="flex-1 border-t border-line px-4 pt-3.5 pb-4 sm:px-5">{children}</div>
+
+      {liturgia && <div className="border-t border-line bg-paper/50 px-4 py-3 sm:px-5">{liturgia}</div>}
 
       {rodape && <div className="rounded-b-[14px] border-t border-line bg-paper/50 px-4 py-3 sm:px-5">{rodape}</div>}
     </article>

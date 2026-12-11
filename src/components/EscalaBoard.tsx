@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { definirAtribuicao, definirObservacao, definirMinisterioResponsavel } from "@/lib/actions/escala";
 import type { AtividadeDTO } from "@/lib/actions/atividade";
 import {
@@ -34,6 +35,17 @@ import CultoCard from "./escala/CultoCard";
 import FuncaoLinha, { DivisorMinisterio, type StatusConfirmacao } from "./escala/FuncaoLinha";
 import SeletorExportacao, { type AcaoExportacao } from "./escala/SeletorExportacao";
 import DocumentoEscala from "./escala/DocumentoEscala";
+import LiturgiaCulto from "./liturgia/LiturgiaCulto";
+import PopupLiturgia from "./liturgia/PopupLiturgia";
+import {
+  FUNCAO_DIRETOR,
+  FUNCAO_PALAVRA_PASTORAL,
+  FUNCAO_PREGADOR,
+  nomesAlterados,
+  nomesEfetivos,
+  type NomesEscala,
+  type OrdemDTO,
+} from "@/lib/liturgia";
 
 export type FuncaoDTO = { id: string; nome: string; categoriaId: string; ordem: number; diasSemana: number[] };
 export type CategoriaDTO = { id: string; nome: string; ordem: number; funcoes: FuncaoDTO[] };
@@ -68,6 +80,7 @@ export default function EscalaBoard({
   currentUser,
   showExport,
   pessoasCadastradas,
+  ordensLiturgicas,
 }: {
   ano: number;
   mes: number;
@@ -86,7 +99,11 @@ export default function EscalaBoard({
   showExport?: boolean;
   /** Nomes dos logins ativos — vira sugestão de autocompletar no campo de texto livre "escalado". Digitar exatamente um desses nomes é o que liga essa atribuição à tela de confirmação da pessoa. */
   pessoasCadastradas?: string[];
+  /** Ordens litúrgicas já criadas no período (data -> ordem) — só vem preenchido pra quem tem permissão. */
+  ordensLiturgicas?: Record<string, OrdemDTO>;
 }) {
+  const router = useRouter();
+  const [liturgiaAberta, setLiturgiaAberta] = useState<string | null>(null);
   const [atribuicoes, setAtribuicoes] = useState(atribuicoesIniciais);
   const [observacoes, setObservacoes] = useState<ObservacaoMap>(observacoesIniciais ?? {});
   const [ministeriosResponsaveis, setMinisteriosResponsaveis] = useState<MinisterioResponsavelMap>(
@@ -479,6 +496,24 @@ export default function EscalaBoard({
     return d.toISOString().slice(0, 10);
   }
 
+  // ---- ordem litúrgica ----
+
+  /** Diretor, palavra pastoral e pregador do culto, direto do estado da escala (já reflete o que acabou de ser digitado). */
+  function nomesDoCulto(data: string): NomesEscala {
+    const nomePor = (nomeFuncao: string) => {
+      for (const cat of categorias) {
+        const f = cat.funcoes.find((x) => x.nome === nomeFuncao);
+        if (f) return (atribuicoes[data]?.[f.id] ?? "").trim().toUpperCase();
+      }
+      return "";
+    };
+    return {
+      diretor: nomePor(FUNCAO_DIRETOR),
+      palavraPastoral: nomePor(FUNCAO_PALAVRA_PASTORAL),
+      pregador: nomePor(FUNCAO_PREGADOR),
+    };
+  }
+
   // ---- render ----
 
   const confirmacoes = confirmacoesIniciais ?? {};
@@ -500,6 +535,16 @@ export default function EscalaBoard({
         preenchidas={totalCard - faltando.length}
         total={totalCard}
         acoes={acoesDoCulto(data, diaSemana)}
+        liturgia={
+          currentUser.podeOrdemLiturgica ? (
+            <LiturgiaCulto
+              data={data}
+              ordem={ordensLiturgicas?.[data]}
+              nomes={ordensLiturgicas?.[data] ? nomesEfetivos(ordensLiturgicas[data], nomesDoCulto(data)) : nomesDoCulto(data)}
+              onAbrir={() => setLiturgiaAberta(data)}
+            />
+          ) : undefined
+        }
         responsavel={
           ehFds && (isAdmin || ministerio) ? (
             <label className="flex items-center gap-2.5 rounded-[10px] bg-paper px-3 py-1.5">
@@ -864,6 +909,20 @@ export default function EscalaBoard({
         >
           {docPreview}
         </PreviewDocumento>
+      )}
+
+      {liturgiaAberta && ordensLiturgicas?.[liturgiaAberta] && (
+        <PopupLiturgia
+          data={liturgiaAberta}
+          dados={ordensLiturgicas[liturgiaAberta]}
+          nomes={nomesEfetivos(ordensLiturgicas[liturgiaAberta], nomesDoCulto(liturgiaAberta))}
+          alteracoes={nomesAlterados(
+            ordensLiturgicas[liturgiaAberta],
+            nomesEfetivos(ordensLiturgicas[liturgiaAberta], nomesDoCulto(liturgiaAberta))
+          )}
+          onEditar={() => router.push(`/ordem-liturgica/${liturgiaAberta}`)}
+          onFechar={() => setLiturgiaAberta(null)}
+        />
       )}
 
       {aviso && (

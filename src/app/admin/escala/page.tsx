@@ -8,6 +8,7 @@ import {
 } from "@/lib/actions/escala";
 import { buscarEventosExtra } from "@/lib/actions/eventoExtra";
 import { buscarAtividades } from "@/lib/actions/atividade";
+import { buscarOrdensDoPeriodo } from "@/lib/actions/liturgia";
 import { isoDate, addDays, CATEGORIAS_ESCALA_EXTRAORDINARIA } from "@/lib/datas";
 import EscalaBoard from "@/components/EscalaBoard";
 import EventosExtra from "@/components/EventosExtra";
@@ -49,6 +50,7 @@ export default async function AdminEscalaPage({
   const eventosExtra = await buscarEventosExtra();
   const atividades = await buscarAtividades(buscaDe, buscaAte);
   const confirmacoes = await buscarConfirmacoes(buscaDe, buscaAte);
+  const ordensLiturgicas = await buscarOrdensDoPeriodo(buscaDe, buscaAte);
 
   const categorias = categoriasRaw.map((c) => ({ id: c.id, nome: c.nome, ordem: c.ordem, funcoes: c.funcoes }));
   const categoriasExtraordinaria = categorias.filter((c) => CATEGORIAS_ESCALA_EXTRAORDINARIA.includes(c.nome));
@@ -74,6 +76,7 @@ export default async function AdminEscalaPage({
         currentUser={user}
         showExport
         pessoasCadastradas={pessoasCadastradas}
+          ordensLiturgicas={ordensLiturgicas}
       />
       <EventosExtra categorias={categoriasExtraordinaria} eventosIniciais={eventosExtra} currentUser={user} />
     </div>

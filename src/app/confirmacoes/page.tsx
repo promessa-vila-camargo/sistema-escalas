@@ -26,12 +26,14 @@ export default async function ConfirmacoesPage({
       ? [
           { href: "/admin", label: "Início" },
           { href: "/admin/escala", label: "Escala" },
+          ...(user.podeOrdemLiturgica ? [{ href: "/ordem-liturgica", label: "Ordem litúrgica" }] : []),
           { href: "/confirmacoes", label: "Confirmações" },
           { href: "/admin/pessoas", label: "Pessoas" },
         ]
       : [
           { href: "/inicio", label: "Início" },
           { href: "/escala", label: "Escala" },
+          ...(user.podeOrdemLiturgica ? [{ href: "/ordem-liturgica", label: "Ordem litúrgica" }] : []),
           { href: "/confirmacoes", label: "Confirmações" },
           { href: "/minhas-escalas", label: "Confirmar escala" },
         ];

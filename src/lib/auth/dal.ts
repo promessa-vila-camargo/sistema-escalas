@@ -3,6 +3,7 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { CATEGORIAS_CONFIRMACAO } from "@/lib/datas";
+import { FUNCOES_LITURGIA } from "@/lib/liturgia";
 import { getSessionPayload } from "./session";
 
 export type CurrentUser = {
@@ -19,6 +20,11 @@ export type CurrentUser = {
    * eles editam + as liberadas à parte em Pessoas. Vazio = sem acesso ao painel.
    */
   areasConfirmacao: string[];
+  /**
+   * Pode criar/editar/compartilhar a Ordem Litúrgica: ADMIN ou quem monta a
+   * escala de Diretor(a), Palavra Pastoral ou Pregador.
+   */
+  podeOrdemLiturgica: boolean;
 };
 
 /**
@@ -58,6 +64,8 @@ export const verifySession = cache(async (): Promise<CurrentUser> => {
         : CATEGORIAS_CONFIRMACAO.filter(
             (a) => user.gerenciaConfirmacao.includes(a) || user.funcoes.some((f) => f.funcao.categoria.nome === a)
           ),
+    podeOrdemLiturgica:
+      user.role === "ADMIN" || user.funcoes.some((f) => FUNCOES_LITURGIA.includes(f.funcao.nome)),
   };
 });
 
@@ -74,6 +82,15 @@ export const verifyConfirmacoes = cache(async (): Promise<CurrentUser> => {
   const user = await verifySession();
   if (user.areasConfirmacao.length === 0) {
     redirect("/inicio");
+  }
+  return user;
+});
+
+/** Ordem litúrgica: ADMIN ou quem monta a escala de diretor/palavra pastoral/pregador. */
+export const verifyOrdemLiturgica = cache(async (): Promise<CurrentUser> => {
+  const user = await verifySession();
+  if (!user.podeOrdemLiturgica) {
+    redirect(user.role === "ADMIN" ? "/admin" : "/inicio");
   }
   return user;
 });
