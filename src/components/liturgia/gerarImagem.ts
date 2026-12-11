@@ -56,7 +56,8 @@ function espacamento(ctx: Ctx, px: number) {
 /** Quebra o texto em linhas que cabem em `largura` — palavra maior que a linha é partida por caractere. */
 function quebrar(ctx: Ctx, texto: string, largura: number): string[] {
   const linhas: string[] = [];
-  for (const paragrafo of texto.split(/\n/)) {
+  // Liturgia toda em CAIXA ALTA — converte aqui pra medir já com a largura certa.
+  for (const paragrafo of texto.toLocaleUpperCase("pt-BR").split(/\n/)) {
     const palavras = paragrafo.split(/\s+/).filter(Boolean);
     let atual = "";
     for (let palavra of palavras) {
@@ -129,7 +130,7 @@ function compor(
   }
   function largura(f: string, txt: string, ls = 0) {
     fonte(f, ls);
-    const w = ctx.measureText(txt).width;
+    const w = ctx.measureText(txt.toLocaleUpperCase("pt-BR")).width;
     espacamento(ctx, 0);
     return w;
   }
@@ -139,7 +140,7 @@ function compor(
       espacamento(c, ls);
       c.fillStyle = cor;
       c.textAlign = alinhar;
-      c.fillText(txt, x, yBase);
+      c.fillText(txt.toLocaleUpperCase("pt-BR"), x, yBase);
       espacamento(c, 0);
     });
   }
@@ -154,26 +155,26 @@ function compor(
     }
   }
 
-  const ROT = `800 34px ${fT}`;
-  const VAL = `500 34px ${fT}`;
+  const ROT = `800 32px ${fT}`;
+  const VAL = `500 32px ${fT}`;
   const SUB = `500 28px ${fT}`;
 
   /** "Rótulo: valor" numa linha só quando cabe; senão rótulo em cima e valor quebrado embaixo. */
   function linhaRotulo(rotulo: string, valor: string, sep = ": ") {
     if (!valor) {
-      paragrafo(ROT, COR.azul, rotulo, 34, 12);
+      paragrafo(ROT, COR.azul, rotulo, 32, 12);
       return;
     }
     const wR = largura(ROT, rotulo + sep);
     const wV = largura(VAL, valor);
     if (wR + wV <= MAX_W) {
       const x0 = CX - (wR + wV) / 2;
-      escrever(ROT, COR.azul, rotulo + sep, x0, y + 34, "left");
-      escrever(VAL, COR.tinta, valor, x0 + wR, y + 34, "left");
-      y += 34 + 12;
+      escrever(ROT, COR.azul, rotulo + sep, x0, y + 32, "left");
+      escrever(VAL, COR.tinta, valor, x0 + wR, y + 32, "left");
+      y += 32 + 12;
     } else {
-      paragrafo(ROT, COR.azul, rotulo + sep.trim(), 34, 8);
-      paragrafo(VAL, COR.tinta, valor, 34, 12);
+      paragrafo(ROT, COR.azul, rotulo + sep.trim(), 32, 8);
+      paragrafo(VAL, COR.tinta, valor, 32, 12);
     }
   }
   function grupo() {
@@ -197,7 +198,7 @@ function compor(
   // ---- faixa azul: título e direção ----
   const topoAzul = y;
   y += 42;
-  escrever(`700 22px ${fT}`, COR.laranja, "ORDEM LITÚRGICA", CX, y + 22, "center", 6);
+  escrever(`700 22px ${fT}`, COR.laranja, "LITURGIA DO CULTO", CX, y + 22, "center", 6);
   y += 22 + 16;
   const TIT = `800 60px ${fT}`;
   fonte(TIT, -1);
@@ -255,17 +256,17 @@ function compor(
     grupo();
     if (apresentacoes.length === 1) linhaRotulo("Apresentação especial", apresentacoes[0]);
     else {
-      paragrafo(ROT, COR.azul, "Apresentações especiais", 34, 12);
-      for (const a of apresentacoes) paragrafo(VAL, COR.tinta, a, 34, 10);
+      paragrafo(ROT, COR.azul, "Apresentações especiais", 32, 12);
+      for (const a of apresentacoes) paragrafo(VAL, COR.tinta, a, 32, 10);
     }
   }
 
   const louvores = d.louvores.filter((l) => l.trim());
   if (louvores.length > 0) {
     grupo();
-    paragrafo(ROT, COR.azul, "Louvores", 34, 14);
+    paragrafo(ROT, COR.azul, "Louvores", 32, 14);
     // Bloco alinhado à esquerda, centralizado na página (notas uma embaixo da outra).
-    const T = 34;
+    const T = 32;
     const recuo = 50;
     fonte(VAL);
     const linhasL = louvores.map((l) => quebrar(ctx, l, MAX_W - recuo));
@@ -296,11 +297,11 @@ function compor(
   }
 
   grupo();
-  paragrafo(ROT, COR.azul, itensOracoes(p.data).length > 1 ? "Orações finais e pelos propósitos" : "Orações finais", 34, 12);
+  paragrafo(ROT, COR.azul, itensOracoes(p.data).length > 1 ? "Orações finais e pelos propósitos" : "Orações finais", 32, 12);
   if (d.oracoesObs) paragrafo(`400 26px ${fX}`, COR.tinta600, d.oracoesObs.replace(/\s+/g, " "), 26, 10);
 
   grupo();
-  paragrafo(ROT, COR.azul, "Agradecimentos finais e bênção apostólica", 34, 12);
+  paragrafo(ROT, COR.azul, "Agradecimentos finais e bênção apostólica", 32, 12);
 
   // ---- rodapé ----
   y += 34;

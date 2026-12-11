@@ -66,35 +66,35 @@ test("louvor sem nome e apresentação sem descrição impedem finalizar", () =>
 test("quarta-feira não exige nem mostra palavra pastoral", () => {
   const n = { ...nomes, palavraPastoral: "" };
   assert.deepEqual(errosParaFinalizar(QUA, completo, n), []);
-  assert.ok(!secoesOrdem(QUA, completo, n).some((s) => s.titulo === "Palavra pastoral"));
+  assert.ok(!secoesOrdem(QUA, completo, n).some((s) => s.titulo === "PALAVRA PASTORAL"));
 });
 
 test("'Não' em apresentações apaga a lista e some com a seção", () => {
   const d = normalizarDados({ ...completo, temApresentacoes: false });
   assert.deepEqual(d.apresentacoes, []);
-  assert.ok(!secoesOrdem(SAB, d, nomes).some((s) => s.titulo === "Apresentações especiais"));
+  assert.ok(!secoesOrdem(SAB, d, nomes).some((s) => s.titulo === "APRESENTAÇÕES ESPECIAIS"));
 });
 
 test("seções saem na ordem do culto, com louvores numerados", () => {
   const secoes = secoesOrdem(DOM, completo, nomes);
   assert.deepEqual(
     secoes.map((s) => s.titulo),
-    ["Abertura", "Palavra pastoral", "Apresentações especiais", "Louvores", "Mensagem", "Orações finais", "Encerramento"]
+    ["ABERTURA", "PALAVRA PASTORAL", "APRESENTAÇÕES ESPECIAIS", "LOUVORES", "MENSAGEM", "ORAÇÕES FINAIS", "ENCERRAMENTO"]
   );
-  const louvores = secoes.find((s) => s.titulo === "Louvores")!;
-  assert.equal(louvores.linhas[3].rotulo, "Louvor 04");
+  const louvores = secoes.find((s) => s.titulo === "LOUVORES")!;
+  assert.equal(louvores.linhas[3].rotulo, "LOUVOR 04");
 });
 
 test("texto do WhatsApp tem negrito, cabeçalho e nomes da escala", () => {
   const t = textoWhatsapp(DOM, completo, nomes);
   assert.ok(t.includes("*CULTO DE DOMINGO – 13/12*"));
-  assert.ok(t.includes("*Direção:* ANA"));
-  assert.ok(t.includes("🎤 *Preletor:* PR. PAULO"));
-  assert.ok(t.includes("🎤 *Direção:* ANA"));
+  assert.ok(t.includes("*DIREÇÃO:* ANA"));
+  assert.ok(t.includes("🎤 *PRELETOR:* PR. PAULO"));
+  assert.ok(t.includes("🎤 *DIREÇÃO:* ANA"));
   assert.ok(t.includes("🎤 PR. JOSÉ"));
-  assert.ok(t.includes("🎵 *Louvor 01:* Louvor A"));
-  assert.ok(t.includes("Orações pelos propósitos"));
-  assert.ok(t.includes("Bênção apostólica"));
+  assert.ok(t.includes("🎵 *LOUVOR 01:* LOUVOR A"));
+  assert.ok(t.includes("ORAÇÕES PELOS PROPÓSITOS"));
+  assert.ok(t.includes("BÊNÇÃO APOSTÓLICA"));
 });
 
 test("aviso de escala alterada só vale pra ordem finalizada", () => {
@@ -119,4 +119,13 @@ test("nome digitado na ordem vale mais que o da escala; vazio volta pro da escal
   assert.equal(n.pregador, "PR. MARCOS");
   assert.equal(n.diretor, "ANA");
   assert.ok(textoWhatsapp(DOM, d, n).includes("PR. MARCOS"));
+});
+
+test("tudo o que é digitado vira CAIXA ALTA, inclusive no texto final", () => {
+  const d = normalizarDados({ ...completo, tema: "fé que vence", louvores: ["grandioso és tu"], aberturaObs: "música: vivo" });
+  assert.equal(d.tema, "FÉ QUE VENCE");
+  assert.deepEqual(d.louvores, ["GRANDIOSO ÉS TU"]);
+  assert.equal(d.aberturaObs, "MÚSICA: VIVO");
+  const t = textoWhatsapp(DOM, d, nomes);
+  assert.equal(t, t.toLocaleUpperCase("pt-BR"));
 });

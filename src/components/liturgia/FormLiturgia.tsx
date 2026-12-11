@@ -55,6 +55,22 @@ function Etapa({
 }
 
 /**
+ * Tudo na liturgia é em CAIXA ALTA: converte já no campo enquanto a pessoa
+ * digita, mantendo o cursor no lugar (troca o valor no próprio elemento
+ * antes do React renderizar, então ele não pula pro fim).
+ */
+function emMaiusculas(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+  const el = e.target;
+  const maiusculo = el.value.toLocaleUpperCase("pt-BR");
+  if (maiusculo !== el.value) {
+    const { selectionStart, selectionEnd } = el;
+    el.value = maiusculo;
+    el.setSelectionRange(selectionStart, selectionEnd);
+  }
+  return maiusculo;
+}
+
+/**
  * Nome que vem pré-preenchido da escala, mas pode ser trocado só nesta
  * ordem litúrgica (a escala não muda). Vazio = volta a usar o da escala.
  */
@@ -76,7 +92,7 @@ function NomeEditavel({
         {rotulo}
         {trocado ? (
           <span className="font-normal text-orange-700">
-            alterado só nesta ordem{daEscala && <> · na escala: {daEscala}</>}
+            alterado só nesta liturgia{daEscala && <> · na escala: {daEscala}</>}
           </span>
         ) : daEscala ? (
           <span className="font-normal text-ink-400">puxado da escala</span>
@@ -90,7 +106,7 @@ function NomeEditavel({
           value={valor}
           placeholder={daEscala || "Nome"}
           maxLength={80}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => onChange(emMaiusculas(e))}
         />
         {trocado && daEscala && (
           <button type="button" className="btn-ghost btn-sm flex-none text-brand-700" onClick={() => onChange(daEscala)}>
@@ -281,7 +297,7 @@ export default function FormLiturgia({
 
       <header className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="eyebrow">Ordem litúrgica</div>
+          <div className="eyebrow">Liturgia do culto</div>
           <h1 className="mt-1.5 font-heading text-[26px] leading-tight font-bold text-ink-900 sm:text-[30px]">
             {cabecalhoCulto(data)}
           </h1>
@@ -310,7 +326,7 @@ export default function FormLiturgia({
         <div className="mt-5 flex items-start gap-2 rounded-[12px] border border-orange-200 bg-orange-50 px-4 py-3 text-[13px] text-orange-700">
           <Icon name="alert" size={17} className="mt-px flex-none" />
           <div>
-            <b>A escala mudou depois que esta ordem foi finalizada</b> (
+            <b>A escala mudou depois que esta liturgia foi finalizada</b> (
             {alteracoes.map((a) => `${a.rotulo}: ${a.agora || "vazio"}`).join("; ")}). Finalize de novo para gerar o
             material atualizado.
           </div>
@@ -340,7 +356,7 @@ export default function FormLiturgia({
             placeholder="Nome do louvor ou observação (opcional)"
             value={dados.aberturaObs}
             maxLength={200}
-            onChange={(e) => mudar({ aberturaObs: e.target.value })}
+            onChange={(e) => mudar({ aberturaObs: emMaiusculas(e) })}
           />
         </Etapa>
 
@@ -382,7 +398,7 @@ export default function FormLiturgia({
                     aria-label={`Apresentação ${i + 1}`}
                     onChange={(e) => {
                       const nova = [...dados.apresentacoes];
-                      nova[i] = e.target.value;
+                      nova[i] = emMaiusculas(e);
                       mudar({ apresentacoes: nova });
                     }}
                   />
@@ -441,7 +457,7 @@ export default function FormLiturgia({
                   aria-label={nomeLouvor(i)}
                   onChange={(e) => {
                     const nova = [...dados.louvores];
-                    nova[i] = e.target.value;
+                    nova[i] = emMaiusculas(e);
                     mudar({ louvores: nova });
                   }}
                 />
@@ -493,7 +509,7 @@ export default function FormLiturgia({
                 className="input text-[16px] sm:text-sm"
                 value={dados.tema}
                 maxLength={200}
-                onChange={(e) => mudar({ tema: e.target.value })}
+                onChange={(e) => mudar({ tema: emMaiusculas(e) })}
               />
             </label>
             <label className="flex flex-col gap-1">
@@ -503,7 +519,7 @@ export default function FormLiturgia({
                 placeholder="Livro, capítulo e versículos — ex.: João 3:16-18"
                 value={dados.citacao}
                 maxLength={150}
-                onChange={(e) => mudar({ citacao: e.target.value })}
+                onChange={(e) => mudar({ citacao: emMaiusculas(e) })}
               />
             </label>
           </div>
@@ -523,7 +539,7 @@ export default function FormLiturgia({
             placeholder="Observações ou orientações (opcional)"
             value={dados.oracoesObs}
             maxLength={500}
-            onChange={(e) => mudar({ oracoesObs: e.target.value })}
+            onChange={(e) => mudar({ oracoesObs: emMaiusculas(e) })}
           />
         </Etapa>
 
@@ -559,7 +575,7 @@ export default function FormLiturgia({
           </button>
           <button type="button" className="btn-primary" onClick={() => salvar(true)} disabled={salvando !== null}>
             {salvando === "finalizar" ? <Spinner size={16} /> : <Icon name="checkCircle" size={17} />}
-            Finalizar ordem litúrgica
+            Finalizar liturgia do culto
           </button>
         </div>
       </div>

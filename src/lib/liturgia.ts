@@ -51,7 +51,7 @@ export type NomesEscala = { diretor: string; palavraPastoral: string; pregador: 
 export const FUNCAO_DIRETOR = "Diretor(a)";
 export const FUNCAO_PALAVRA_PASTORAL = "Palavra Pastoral";
 export const FUNCAO_PREGADOR = "Pregador";
-/** Quem pode montar escala dessas funções também cuida da ordem litúrgica. */
+/** Quem pode montar escala dessas funções também cuida da liturgia do culto. */
 export const FUNCOES_LITURGIA = [FUNCAO_DIRETOR, FUNCAO_PALAVRA_PASTORAL, FUNCAO_PREGADOR];
 
 export const ORDEM_VAZIA: DadosOrdem = {
@@ -97,26 +97,31 @@ function limpo(v: string | null | undefined) {
   return (v ?? "").replace(/\s+/g, " ").trim();
 }
 
+/** Tudo o que é digitado na liturgia fica em CAIXA ALTA. */
+function caixaAlta(v: string | null | undefined) {
+  return limpo(v).toLocaleUpperCase("pt-BR");
+}
+
 /** Normaliza o que veio do formulário (ou do cliente, no servidor) antes de gravar. */
 export function normalizarDados(d: Partial<DadosOrdem>): DadosOrdem {
   const aberturaTipo = ABERTURA_OPCOES.some((o) => o.valor === d.aberturaTipo) ? (d.aberturaTipo as AberturaTipo) : null;
   const temApresentacoes = typeof d.temApresentacoes === "boolean" ? d.temApresentacoes : null;
   const lista = (v: unknown, max: number) =>
-    (Array.isArray(v) ? v : []).slice(0, max).map((x) => (typeof x === "string" ? limpo(x) : ""));
-  const nome = (v: string | undefined) => limpo(v).toUpperCase();
+    (Array.isArray(v) ? v : []).slice(0, max).map((x) => (typeof x === "string" ? caixaAlta(x) : ""));
+  const nome = caixaAlta;
   return {
     diretorNome: nome(d.diretorNome),
     palavraPastoralNome: nome(d.palavraPastoralNome),
     pregadorNome: nome(d.pregadorNome),
     aberturaTipo,
-    aberturaObs: limpo(d.aberturaObs),
+    aberturaObs: caixaAlta(d.aberturaObs),
     temApresentacoes,
     // Respondeu "Não": a lista some de vez (não fica lixo escondido no banco).
     apresentacoes: temApresentacoes ? lista(d.apresentacoes, MAX_APRESENTACOES) : [],
     louvores: lista(d.louvores, MAX_LOUVORES),
-    tema: limpo(d.tema),
-    citacao: limpo(d.citacao),
-    oracoesObs: (d.oracoesObs ?? "").trim(),
+    tema: caixaAlta(d.tema),
+    citacao: caixaAlta(d.citacao),
+    oracoesObs: (d.oracoesObs ?? "").trim().toLocaleUpperCase("pt-BR"),
   };
 }
 
@@ -227,23 +232,32 @@ export function secoesOrdem(data: string, d: DadosOrdem, nomes: NomesEscala): Se
 
   secoes.push({ titulo: "Encerramento", linhas: ITENS_ENCERRAMENTO.map((t) => ({ texto: t })) });
 
-  return secoes.filter((s) => s.linhas.length > 0 || s.nota);
+  // Material final todo em CAIXA ALTA (títulos, rótulos e textos).
+  const U = (t: string) => t.toLocaleUpperCase("pt-BR");
+  return secoes
+    .filter((s) => s.linhas.length > 0 || s.nota)
+    .map((s) => ({
+      ...s,
+      titulo: U(s.titulo),
+      nota: s.nota && U(s.nota),
+      linhas: s.linhas.map((l) => ({ ...l, rotulo: l.rotulo && U(l.rotulo), texto: U(l.texto) })),
+    }));
 }
 
 /** Texto para WhatsApp: *negrito*, divisões e espaçamento entre as etapas. */
 export function textoWhatsapp(data: string, d: DadosOrdem, nomes: NomesEscala): string {
   const linhas: string[] = [];
-  linhas.push("*ORDEM LITÚRGICA*");
+  linhas.push("*LITURGIA DO CULTO*");
   linhas.push(`*${cabecalhoCulto(data)}*`);
-  linhas.push("Promessa Vila Camargo");
+  linhas.push("PROMESSA VILA CAMARGO");
   if (nomes.diretor) {
     linhas.push("");
-    linhas.push(`🎤 *Direção:* ${nomes.diretor}`);
+    linhas.push(`🎤 *DIREÇÃO:* ${nomes.diretor.toLocaleUpperCase("pt-BR")}`);
   }
   secoesOrdem(data, d, nomes).forEach((s, i) => {
     linhas.push("");
     linhas.push("━━━━━━━━━━━━━━");
-    linhas.push(`*${i + 1}. ${s.titulo.toUpperCase()}*`);
+    linhas.push(`*${i + 1}. ${s.titulo}*`);
     for (const l of s.linhas) {
       const marca = l.icone === "microfone" ? "🎤" : l.icone === "musica" ? "🎵" : "•";
       linhas.push(l.rotulo ? `${marca} *${l.rotulo}:* ${l.texto}` : `${marca} ${l.texto}`);
@@ -252,13 +266,13 @@ export function textoWhatsapp(data: string, d: DadosOrdem, nomes: NomesEscala): 
   });
   linhas.push("");
   linhas.push("━━━━━━━━━━━━━━");
-  linhas.push("_Deus abençoe nosso culto!_ 🙏");
+  linhas.push("_DEUS ABENÇOE NOSSO CULTO!_ 🙏");
   return linhas.join("\n");
 }
 
-/** Nome do arquivo PNG: "Ordem liturgica Sabado 12-12-2026.png". */
+/** Nome do arquivo PNG: "Liturgia do culto Sabado 12-12-2026.png". */
 export function nomeArquivoImagem(data: string) {
   const { y, m, d } = parseIsoDate(data);
   const dia = ({ 0: "Domingo", 3: "Quarta", 6: "Sabado" } as Record<number, string>)[diaSemanaDe(data)] ?? "Culto";
-  return `Ordem liturgica ${dia} ${String(d).padStart(2, "0")}-${String(m + 1).padStart(2, "0")}-${y}.png`;
+  return `Liturgia do culto ${dia} ${String(d).padStart(2, "0")}-${String(m + 1).padStart(2, "0")}-${y}.png`;
 }

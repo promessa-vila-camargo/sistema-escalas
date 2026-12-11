@@ -920,7 +920,7 @@ export default function EscalaBoard({
             ordensLiturgicas[liturgiaAberta],
             nomesEfetivos(ordensLiturgicas[liturgiaAberta], nomesDoCulto(liturgiaAberta))
           )}
-          onEditar={() => router.push(`/ordem-liturgica/${liturgiaAberta}`)}
+          onEditar={() => router.push(`/liturgia-do-culto/${liturgiaAberta}`)}
           onFechar={() => setLiturgiaAberta(null)}
         />
       )}

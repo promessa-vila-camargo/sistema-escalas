@@ -97,7 +97,7 @@ export default function PopupLiturgia({
   async function compartilharTudo() {
     if (!imagem) return;
     const arquivo = new File([imagem.blob], nomeArquivoImagem(data), { type: "image/png" });
-    const pacote: ShareData = { files: [arquivo], text: texto, title: `Ordem litúrgica · ${cabecalhoCulto(data)}` };
+    const pacote: ShareData = { files: [arquivo], text: texto, title: `Liturgia do culto · ${cabecalhoCulto(data)}` };
     if (typeof navigator.share === "function" && navigator.canShare?.(pacote)) {
       try {
         await navigator.share(pacote);
@@ -127,7 +127,7 @@ export default function PopupLiturgia({
     <Modal
       largura="lg"
       onClose={onFechar}
-      titulo="Ordem litúrgica"
+      titulo="Liturgia do culto"
       descricao={cabecalhoCulto(data)}
       rodape={
         <div className="flex flex-col gap-2">
@@ -161,7 +161,7 @@ export default function PopupLiturgia({
           <div className="flex items-center justify-between gap-2">
             <button type="button" className="btn-ghost text-brand-700" onClick={onEditar}>
               <Icon name="note" size={16} />
-              Editar ordem litúrgica
+              Editar liturgia do culto
             </button>
             <button type="button" className="btn-ghost" onClick={onFechar}>
               Fechar
@@ -224,7 +224,7 @@ export default function PopupLiturgia({
             {imagem ? (
               <img
                 src={imagem.url}
-                alt={`Ordem litúrgica do ${cabecalhoCulto(data).toLowerCase()}`}
+                alt={`Liturgia do culto do ${cabecalhoCulto(data).toLowerCase()}`}
                 className="h-auto w-full max-w-[460px] rounded-[8px] shadow-soft"
               />
             ) : erroImagem ? (

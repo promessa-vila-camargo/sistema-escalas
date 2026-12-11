@@ -66,7 +66,7 @@ export default async function EscalaVoluntarioPage({
         tabs={[
           { href: "/inicio", label: "Início" },
           { href: "/escala", label: "Escala" },
-          ...(user.podeOrdemLiturgica ? [{ href: "/ordem-liturgica", label: "Ordem litúrgica" }] : []),
+          ...(user.podeOrdemLiturgica ? [{ href: "/liturgia-do-culto", label: "Liturgia do culto" }] : []),
           ...(user.areasConfirmacao.length > 0 ? [{ href: "/confirmacoes", label: "Confirmações" }] : []),
           { href: "/minhas-escalas", label: "Confirmar escala" },
         ]}

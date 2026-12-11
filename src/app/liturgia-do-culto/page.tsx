@@ -7,7 +7,7 @@ import TopNav from "@/components/TopNav";
 import Icon from "@/components/ui/Icon";
 import { abasOrdemLiturgica, escalaDoMes } from "./navegacao";
 
-export const metadata = { title: "Ordem litúrgica" };
+export const metadata = { title: "Liturgia do culto" };
 
 /** Histórico: todas as ordens litúrgicas — próximas primeiro, depois as de cultos anteriores. */
 export default async function OrdemLiturgicaPage() {
@@ -57,11 +57,11 @@ export default async function OrdemLiturgicaPage() {
                       </div>
                     </div>
                     <div className="flex flex-none gap-2">
-                      <Link href={`/ordem-liturgica/${o.data}`} className="btn-secondary btn-sm">
+                      <Link href={`/liturgia-do-culto/${o.data}`} className="btn-secondary btn-sm">
                         <Icon name="note" size={15} className="text-ink-500" /> Editar
                       </Link>
                       {o.status === "FINALIZADA" && (
-                        <Link href={`/ordem-liturgica/${o.data}?ver=1`} className="btn-secondary btn-sm">
+                        <Link href={`/liturgia-do-culto/${o.data}?ver=1`} className="btn-secondary btn-sm">
                           <Icon name="message" size={15} className="text-ink-500" /> Compartilhar
                         </Link>
                       )}
@@ -81,16 +81,16 @@ export default async function OrdemLiturgicaPage() {
       <TopNav user={user} tabs={abasOrdemLiturgica(user)} />
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-7 sm:px-6 sm:py-10">
         <div className="eyebrow">Cultos</div>
-        <h1 className="mt-1.5 font-heading text-[28px] font-bold text-ink-900">Ordem litúrgica</h1>
+        <h1 className="mt-1.5 font-heading text-[28px] font-bold text-ink-900">Liturgia do culto</h1>
         <p className="mt-1.5 max-w-xl text-[13.5px] text-ink-600">
           Para criar uma nova, abra a{" "}
           <Link href={escalaDoMes(user, hoje)} className="link">
             escala do mês
           </Link>{" "}
-          e use o botão &quot;Ordem litúrgica&quot; no card do culto.
+          e use o botão &quot;Liturgia do culto&quot; no card do culto.
         </p>
-        {lista("Próximos cultos", proximas, "Nenhuma ordem litúrgica para os próximos cultos ainda.")}
-        {lista("Cultos anteriores", anteriores, "Nenhuma ordem litúrgica de cultos anteriores.")}
+        {lista("Próximos cultos", proximas, "Nenhuma liturgia para os próximos cultos ainda.")}
+        {lista("Cultos anteriores", anteriores, "Nenhuma liturgia de cultos anteriores.")}
       </main>
     </div>
   );

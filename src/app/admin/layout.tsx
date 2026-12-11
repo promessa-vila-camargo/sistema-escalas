@@ -11,7 +11,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         tabs={[
           { href: "/admin", label: "Início" },
           { href: "/admin/escala", label: "Escala" },
-          ...(user.podeOrdemLiturgica ? [{ href: "/ordem-liturgica", label: "Ordem litúrgica" }] : []),
+          ...(user.podeOrdemLiturgica ? [{ href: "/liturgia-do-culto", label: "Liturgia do culto" }] : []),
           { href: "/confirmacoes", label: "Confirmações" },
           { href: "/admin/pessoas", label: "Pessoas" },
         ]}

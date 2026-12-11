@@ -86,7 +86,7 @@ export const verifyConfirmacoes = cache(async (): Promise<CurrentUser> => {
   return user;
 });
 
-/** Ordem litúrgica: ADMIN ou quem monta a escala de diretor/palavra pastoral/pregador. */
+/** Liturgia do culto: ADMIN ou quem monta a escala de diretor/palavra pastoral/pregador. */
 export const verifyOrdemLiturgica = cache(async (): Promise<CurrentUser> => {
   const user = await verifySession();
   if (!user.podeOrdemLiturgica) {

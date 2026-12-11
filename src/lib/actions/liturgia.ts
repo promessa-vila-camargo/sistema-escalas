@@ -20,7 +20,7 @@ import {
 async function exigirPermissao() {
   const me = await verifySession();
   if (!me.podeOrdemLiturgica) {
-    throw new Error("Você não tem permissão para a ordem litúrgica.");
+    throw new Error("Você não tem permissão para a liturgia do culto.");
   }
   return me;
 }
@@ -174,7 +174,7 @@ export async function salvarOrdemLiturgica(
     create: { data: dataObj, ...campos },
   });
 
-  revalidatePath("/ordem-liturgica");
+  revalidatePath("/liturgia-do-culto");
   revalidatePath("/admin/escala");
   revalidatePath("/escala");
   return { ok: true, ordem: paraDTO(row), nomes };

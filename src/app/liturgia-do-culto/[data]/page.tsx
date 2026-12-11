@@ -6,7 +6,7 @@ import TopNav from "@/components/TopNav";
 import FormLiturgia from "@/components/liturgia/FormLiturgia";
 import { abasOrdemLiturgica, escalaDoMes } from "../navegacao";
 
-export const metadata = { title: "Ordem litúrgica" };
+export const metadata = { title: "Liturgia do culto" };
 
 export default async function OrdemLiturgicaCultoPage({
   params,
